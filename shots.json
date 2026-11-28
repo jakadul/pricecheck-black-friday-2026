@@ -1,0 +1,6 @@
+[
+  { "file": "1-board.jpg", "path": "/", "viewport": { "width": 1280, "height": 1120 } },
+  { "file": "2-filtered.jpg", "path": "/", "viewport": { "width": 1280, "height": 1040 }, "filter": "real-lows" },
+  { "file": "3-compare.jpg", "path": "/", "viewport": { "width": 1280, "height": 1000 }, "scrollTo": "#compare" },
+  { "file": "4-phone.jpg", "path": "/", "viewport": { "width": 390, "height": 844 }, "scrollY": 470 }
+]
