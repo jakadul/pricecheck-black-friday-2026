@@ -49,6 +49,12 @@ function provenance(row) {
     </p>`;
 }
 
+/** The deal score out of 100, so a shopper can rank two deals without doing the sums. */
+function scoreTag(row) {
+  const band = row.score >= 80 ? 'hot' : row.score >= 65 ? 'good' : row.score >= 50 ? 'ok' : 'weak';
+  return `<span class="score score-${band}" title="Discount, cross-store evidence and list-price honesty, out of 100"><strong>${row.score}</strong><span>/100</span></span>`;
+}
+
 /** One deal, as a card in the grid. */
 export function card(row) {
   return `
@@ -59,6 +65,7 @@ export function card(row) {
     </div>
     <h3 class="product">${esc(row.product)}</h3>
     ${prices(row)}
+    <div class="score-line">${scoreTag(row)}<span class="score-why">deal score</span></div>
     <p class="why">${esc(row.verdict.why)}</p>
     ${compareLine(row)}
     ${row.note ? `<p class="note">${esc(row.note)}</p>` : ''}
@@ -79,6 +86,7 @@ export function topRow(row, place) {
     <td class="t-was">${money(row.was)}</td>
     <td class="t-off">&minus;${row.pct}%</td>
     <td class="t-saved">${money(row.saved)}</td>
+    <td class="t-score">${row.score}</td>
     <td class="t-badge">${badge(row)}</td>
     <td class="t-when">${clock(row.checked)}</td>
     <td class="t-link"><a href="${esc(row.url)}" target="_blank" rel="noopener">open</a></td>

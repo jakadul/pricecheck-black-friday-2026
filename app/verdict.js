@@ -126,16 +126,50 @@ export function verdict(deal, groups) {
   };
 }
 
+/**
+ * A deal score out of 100, so the best bargains can surface first instead of merely the
+ * biggest percentages. Three things move it, in the order a shopper cares about:
+ *
+ *   discount   up to 60 points, the discount off the stated usual price
+ *   evidence   up to 25 points for being the cheapest of several stores actually read,
+ *              since a price confirmed against rivals is worth more than a lone claim
+ *   honesty    up to 15 points, taken away where the store padded its own list price or
+ *              another store beats it, so an inflated 60% cannot outrank an honest 45%
+ *
+ * A deeper discount still wins between two otherwise equal deals, but a padded one drops
+ * below an honest deal of the same headline percentage, which is the whole point.
+ */
+export function score(deal, cross) {
+  const pct = discountPct(deal);
+  const discount = Math.min(60, (pct / 70) * 60);
+
+  let evidence = 6;
+  if (cross) {
+    if (cross.isCheapest) evidence = cross.samePriceEverywhere ? 18 : 16 + Math.min(9, cross.stores * 3);
+    else evidence = 4;
+  }
+
+  let honesty = 15;
+  if (cross && cross.paddedWas) honesty = 2;
+  else if (cross && !cross.isCheapest) honesty = 0;
+
+  return Math.round(Math.min(100, discount + Math.min(25, evidence) + honesty));
+}
+
 /** Every deal with its computed numbers attached, so views never recompute them. */
 export function priced(deals) {
   const groups = storeGroups(deals);
-  return deals.map((deal) => ({
-    ...deal,
-    pct: discountPct(deal),
-    saved: saving(deal),
-    cross: crossStore(deal, groups),
-    verdict: verdict(deal, groups),
-  }));
+  return deals.map((deal) => {
+    const cross = crossStore(deal, groups);
+    return {
+      ...deal,
+      pct: discountPct(deal),
+      saved: saving(deal),
+      cross,
+      verdict: verdict(deal, groups),
+      score: score(deal, cross),
+    };
+  });
 }
 
 /** The headline numbers the top of the page shows, all derived from the rows. */

@@ -84,19 +84,23 @@ export function verdictChips(rows, active) {
   </div>`;
 }
 
-/** The ten deepest cuts, as a table a shopper can scan in one pass. */
+/** The ten best deals by score, as a table a shopper can scan in one pass. */
 export function topDeals(rows) {
-  const best = [...rows].sort((a, b) => b.pct - a.pct).slice(0, 10);
+  const best = [...rows].sort((a, b) => b.score - a.score || b.pct - a.pct).slice(0, 10);
   return `
   <section class="top" id="top">
-    <h2>The ten deepest cuts on the board</h2>
-    <p class="lead">Ranked by discount off the usual price each store states. Every row links straight to the product.</p>
+    <h2>The ten best deals on the board</h2>
+    <p class="lead">
+      Ranked by deal score, not by headline percentage: the discount, whether the price beat the
+      other stores we read, and whether the store padded its own list price. Every row links
+      straight to the product.
+    </p>
     <div class="table-wrap">
       <table class="top-table">
         <thead>
           <tr>
             <th>#</th><th>Product</th><th>Store</th><th>Sale</th><th>Usual</th>
-            <th>Off</th><th>Saved</th><th>Verdict</th><th>Checked</th><th>Link</th>
+            <th>Off</th><th>Saved</th><th>Score</th><th>Verdict</th><th>Checked</th><th>Link</th>
           </tr>
         </thead>
         <tbody>${best.map((row, i) => topRow(row, i + 1)).join('')}</tbody>

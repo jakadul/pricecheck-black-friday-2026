@@ -2,9 +2,9 @@
 // the page is showing right now. Kept apart from the views so the rules are readable on
 // their own and the views only draw what they are handed.
 
-/** The filter state a fresh page starts with. */
+/** The filter state a fresh page starts with: the best deals first, not the biggest percentages. */
 export function emptyFilters() {
-  return { q: '', cat: 'all', store: 'all', minPct: 0, verdict: 'all', sort: 'discount' };
+  return { q: '', cat: 'all', store: 'all', minPct: 0, verdict: 'all', sort: 'score' };
 }
 
 /** Words a shopper can type: product, store, category and the verdict label all match. */
@@ -19,6 +19,7 @@ function matchesQuery(row, q) {
 }
 
 const sorters = {
+  score: (a, b) => b.score - a.score || b.pct - a.pct,
   discount: (a, b) => b.pct - a.pct,
   saving: (a, b) => b.saved - a.saved,
   price: (a, b) => a.sale - b.sale,
@@ -28,6 +29,7 @@ const sorters = {
 };
 
 export const sortLabels = {
+  score: 'Best deal first (score)',
   discount: 'Biggest discount first',
   saving: 'Most dollars saved',
   price: 'Cheapest first',
@@ -46,7 +48,7 @@ export function applyFilters(rows, filters) {
       (filters.verdict === 'all' || row.verdict.kind === filters.verdict) &&
       row.pct >= filters.minPct,
   );
-  return kept.sort(sorters[filters.sort] ?? sorters.discount);
+  return kept.sort(sorters[filters.sort] ?? sorters.score);
 }
 
 /** The options each filter offers, counted from the rows so no option is ever empty. */
